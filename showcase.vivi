@@ -1,7 +1,9 @@
 // nothing too crazy.
 // test_curlite.vivi
 #import "core/sys"
-#import "libs/curlite.vivi"
+#import "curlite/curlite.vivi"
+#import "core/strings"
+#import "core/io"
 
 println("--- 1. Basic GET ---")
 res := curl_get("https://httpbin.org/get")
