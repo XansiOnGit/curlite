@@ -1,0 +1,95 @@
+// curlite.vivi
+
+#import "core/sys"
+
+_quote := (s) {
+    out := ""
+    out ~= rune(39)
+    for i := 0; i < _len(s); i++ {
+        c := s.char_at(i)
+        if i32(rune(c)) == 39 {
+            out ~= rune(39) ~ rune(92) ~ rune(39) ~ rune(39)
+        } else {
+            out ~= c
+        }
+    }
+    out ~= rune(39)
+    return out
+}
+
+_headers := (hdrs) {
+    out := ""
+    for q := 0; q < hdrs.len; q++ {
+        out ~= " -H " ~ _quote(hdrs[q])
+    }
+    return out
+}
+
+_curl := (url, opts) {
+    return sys.capture("curl -sS" ~ opts ~ " " ~ _quote(url))
+}
+
+// requests
+
+curl_get := (url) {
+    return _curl(url, "")
+}
+
+curl_get_headers := (url, hdrs) {
+    return _curl(url, _headers(hdrs))
+}
+
+curl_post := (url, body, content_type := "application/json") {
+    opts := " -X POST -d " ~ _quote(body) ~ " -H " ~ _quote("Content-Type: " ~ content_type)
+    return _curl(url, opts)
+}
+
+curl_post_headers := (url, body, hdrs) {
+    return _curl(url, " -X POST -d " ~ _quote(body) ~ _headers(hdrs))
+}
+
+curl_put := (url, body, content_type := "application/json") {
+    opts := " -X PUT -d " ~ _quote(body) ~ " -H " ~ _quote("Content-Type: " ~ content_type)
+    return _curl(url, opts)
+}
+
+curl_patch := (url, body, content_type := "application/json") {
+    opts := " -X PATCH -d " ~ _quote(body) ~ " -H " ~ _quote("Content-Type: " ~ content_type)
+    return _curl(url, opts)
+}
+
+curl_delete := (url) {
+    return _curl(url, " -X DELETE")
+}
+
+// files
+
+curl_download := (url, dest) {
+    return _curl(url, " -L -o " ~ _quote(dest))
+}
+
+curl_upload := (url, path) {
+    return _curl(url, " -X PUT -T " ~ _quote(path))
+}
+
+// niceties and such :3
+
+curl_ok := (res) {
+    return res[0] == 0
+}
+
+curl_error := (code) {
+    if code == 0 return "ok"
+    if code == 6 return "could not resolve host"
+    if code == 7 return "failed to connect"
+    if code == 22 return "http error (>= 400)"
+    if code == 28 return "timeout"
+    if code == 35 return "tls handshake failed"
+    if code == 52 return "empty reply"
+    if code == 60 return "ssl cert problem"
+    return "curl exit " ~ string(code)
+}
+
+curl_timeout := (url, secs) {
+    return _curl(url, " --max-time " ~ string(secs))
+}
