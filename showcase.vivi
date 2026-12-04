@@ -1,7 +1,7 @@
 // nothing too crazy.
 // test_curlite.vivi
 #import "core/sys"
-#import "curlite/curlite.vivi"
+#import "curlite/curlite"
 #import "core/strings"
 #import "core/io"
 
