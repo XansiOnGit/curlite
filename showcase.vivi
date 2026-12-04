@@ -1,0 +1,41 @@
+// nothing too crazy.
+// test_curlite.vivi
+#import "core/sys"
+#import "libs/curlite.vivi"
+
+println("--- 1. Basic GET ---")
+res := curl_get("https://httpbin.org/get")
+if curl_ok(res) {
+    println("Success! Body starts with:", substring(res[1], 0, 40))
+} else {
+    println("Failed:", curl_error(res[0]))
+}
+
+println("\n--- 2. GET with Headers ---")
+hdrs := ["X-Vivi: yes", "Accept: application/json"]
+res = curl_get_headers("https://httpbin.org/headers", hdrs)
+if curl_ok(res) {
+    println("Headers sent successfully.")
+}
+
+println("\n--- 3. POST JSON ---")
+res = curl_post("https://httpbin.org/post", "{\"hello\":\"world\"}")
+if curl_ok(res) {
+    println("POST succeeded.")
+} else {
+    println("POST failed:", curl_error(res[0]))
+}
+
+println("\n--- 4. Download a file ---")
+curl_download("https://httpbin.org/robots.txt", "/tmp/robots.txt")
+if file_exists("/tmp/robots.txt") {
+    println("Downloaded /tmp/robots.txt")
+    println("Contents:", file_read("/tmp/robots.txt"))
+}
+
+println("\n--- 5. Timeout (Expected to fail) ---")
+// httpbin delays 3 seconds, but we timeout after 1 second
+res = curl_timeout("https://httpbin.org/delay/3", 1)
+if !curl_ok(res) {
+    println("Timed out as expected:", curl_error(res[0]))
+}
