@@ -26,7 +26,7 @@ _headers := (hdrs) {
 }
 
 _curl := (url, opts) {
-    return sys.capture("curl -sS" ~ opts ~ " " ~ _quote(url))
+    return capture("curl -sS" ~ opts ~ " " ~ _quote(url))
 }
 
 // requests
